@@ -20,3 +20,14 @@ glob('tests/fixtures/*.input.css', (_, files) => {
     })
   }
 })
+
+tape('single values and calculations', test => {
+  const compile = value => postcss().use(plugin).process(`.box { aspect-ratio: ${value}; }`, {from: undefined}).root
+  const padding = value => compile(value).first.nodes.find(decl => decl.prop === 'padding-top').value
+
+  test.equal(padding('2'), '50%')
+  test.equal(padding('calc(var(--width) / var(--height))'), 'calc(100% / calc(var(--width) / var(--height)))')
+  test.equal(padding('var(--width) / 3'), 'calc(100% * 3 / var(--width))')
+  test.equal(compile('auto').first.first.prop, 'aspect-ratio')
+  test.end()
+})
